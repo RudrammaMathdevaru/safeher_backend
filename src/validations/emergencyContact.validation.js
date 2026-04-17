@@ -1,16 +1,16 @@
 /**
  * File: src/validations/emergencyContact.validation.js
- * Updated: 2026-03-23
+ * Updated: 2026-03-25
  *
  * Purpose:
  * - Validation rules for emergency contact endpoints
- * - Enforces name, relationship, phone format on every write
  *
  * Changes:
- * - Created for emergency contacts module
+ * - Added optional email validation to create and update rules
+ *   Email is not required but must be a valid format if provided
  *
  * Connected Modules:
- * - Used by emergency_contacts.routes.js
+ * - Used by emergencyContact.routes.js
  *
  * Dependencies:
  * - express-validator: Input validation and sanitization
@@ -39,12 +39,17 @@ export const createContactValidation = [
     .withMessage('Phone number is required')
     .matches(/^\+?[\d\s\-\(\)]{7,15}$/)
     .withMessage('Please enter a valid phone number'),
+
+  body('email')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isEmail()
+    .withMessage('Please enter a valid email address')
+    .normalizeEmail(),
 ];
 
 export const updateContactValidation = [
-  param('id')
-    .isInt({ gt: 0 })
-    .withMessage('Invalid contact ID'),
+  param('id').isInt({ gt: 0 }).withMessage('Invalid contact ID'),
 
   body('name')
     .trim()
@@ -66,10 +71,15 @@ export const updateContactValidation = [
     .withMessage('Phone number is required')
     .matches(/^\+?[\d\s\-\(\)]{7,15}$/)
     .withMessage('Please enter a valid phone number'),
+
+  body('email')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isEmail()
+    .withMessage('Please enter a valid email address')
+    .normalizeEmail(),
 ];
 
 export const deleteContactValidation = [
-  param('id')
-    .isInt({ gt: 0 })
-    .withMessage('Invalid contact ID'),
+  param('id').isInt({ gt: 0 }).withMessage('Invalid contact ID'),
 ];
